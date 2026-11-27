@@ -3,121 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#122a32">
-  <meta name="description" content="Demo interactiva de procesos por área, lectura documental asistida y arquitectura de referencia para proteger información de Personas.">
-  <title>Pulso · Procesos con contexto</title>
+  <meta name="theme-color" content="#122438">
+  <meta name="description" content="Demo de una plataforma modular con datos ficticios, asistencia simulada y arquitectura de referencia para información confidencial.">
+  <title>Pulso · Espacio de trabajo</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./architecture.css">
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="#inicio"><span class="brand-symbol" aria-hidden="true">✳</span><span><strong>pulso</strong><small>Procesos con contexto</small></span></a>
-      <nav class="main-nav" aria-label="Secciones principales">
-        <button type="button" class="nav-button active" data-view="experience" aria-current="page">La experiencia</button>
-        <button type="button" class="nav-button" data-view="architecture">Arquitectura de referencia</button>
+  <!-- THESIS: una aplicación modular para trabajar con información de Personas y mostrar su aislamiento, no una página promocional.
+  OWN-WORLD: panel operativo con navegación azul profunda, superficies claras, acentos azules y verdes y tipografía de sistema.
+  STORY: revisar un caso con lectura simulada, solicitar y aprobar acceso puntual de TI, recorrer procesos y arquitectura.
+  FIRST VIEWPORT: barra lateral, encabezado con perfil simulado, panel de trabajo y cola de casos reales de la demo.
+  FORM: aplicación empresarial convencional, a la altura de Reporting & AI Hub y DocuGestión, referencias elegidas por el usuario. -->
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="#inicio" class="brand" data-nav="inicio"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>pulso</strong><small>Procesos por área</small></span></a>
+      <p class="nav-caption">ESPACIO DE TRABAJO</p>
+      <nav id="navigation" aria-label="Módulos de la aplicación">
+        <button data-nav="inicio" class="nav-item active" aria-current="page"><span aria-hidden="true">▦</span> Panel general</button>
+        <button data-nav="personas" class="nav-item"><span aria-hidden="true">♙</span> Personas <span class="nav-tag">Protegido</span></button>
+        <button data-nav="operaciones" class="nav-item"><span aria-hidden="true">▤</span> Operaciones <span class="nav-tag">Ejemplo</span></button>
+        <button data-nav="accesos" class="nav-item"><span aria-hidden="true">♧</span> Acceso de TI <span class="nav-count" id="nav-requests" hidden></span></button>
+        <button data-nav="actividad" class="nav-item"><span aria-hidden="true">◷</span> Actividad</button>
+        <span class="nav-separator"></span>
+        <button data-nav="arquitectura" class="nav-item"><span aria-hidden="true">◇</span> Arquitectura</button>
       </nav>
-      <span class="demo-badge"><span aria-hidden="true"></span> DEMO · DATOS FICTICIOS</span>
-    </header>
-
-    <main id="inicio">
-      <section id="experience-view" class="view">
-        <div class="intro">
-          <div class="intro-text">
-            <p class="eyebrow"><span>01</span> Un espacio, distintas áreas</p>
-            <h1>Menos tareas manuales.<br><em>Más tiempo para las personas.</em></h1>
-            <p>Un recorrido para imaginar cómo cada área puede organizar sus procesos y apoyarse en IA, cuidando quién accede a cada dato.</p>
-            <a class="intro-link" href="#recorrido">Explorar el caso de Personas <span aria-hidden="true">↘</span></a>
-          </div>
-          <div class="intro-aside" aria-label="Idea principal">
-            <span class="aside-mark" aria-hidden="true">✳</span>
-            <p>Información donde se necesita.<br><strong>Protección donde importa.</strong></p>
-            <span class="aside-line"></span>
-            <small>UNA VISIÓN PARA CONSTRUIR JUNTOS</small>
-          </div>
+      <div class="sidebar-notice"><strong><span class="dot"></span> Entorno de demostración</strong><p>Datos ficticios. Los roles, la IA y los controles son simulados; nada se envía a servidores.</p></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="header-title"><span>Pulso <span aria-hidden="true">/</span> <span id="breadcrumb">Panel general</span></span><strong id="header-title">Panel general</strong></div>
+        <div class="header-actions">
+          <label for="profile-select">Explorar como</label>
+          <select id="profile-select" aria-label="Seleccionar perfil simulado"><option value="personas">Personas</option><option value="it">TI</option></select>
+          <span class="demo-label">DEMO</span>
+          <button id="reset" type="button" class="reset-button">Reiniciar</button>
         </div>
-
-        <div class="section-heading"><div><p class="section-kicker">UN MISMO ESPACIO DE TRABAJO</p><h2>Una plataforma, muchas áreas</h2></div><p>Un ejemplo desarrollado y otros módulos posibles para conversar.</p></div>
-        <div class="area-strip" aria-label="Áreas de la plataforma">
-          <div class="area active-area"><span class="area-number">01</span><div><strong>Personas</strong><small>Recorrido interactivo</small></div><span class="area-arrow" aria-hidden="true">↗</span></div>
-          <div class="area"><span class="area-number">02</span><div><strong>Operaciones</strong><small>Oportunidad a definir</small></div></div>
-          <div class="area"><span class="area-number">03</span><div><strong>Administración</strong><small>Oportunidad a definir</small></div></div>
-          <div class="area"><span class="area-number">04</span><div><strong>Otras áreas</strong><small>Según prioridades</small></div></div>
-        </div>
-
-        <section id="recorrido" class="journey" aria-labelledby="journey-title">
-          <div class="journey-heading">
-            <div><p class="section-kicker">CASO ILUSTRATIVO · PERSONAS</p><h2 id="journey-title">Del documento al dato revisado.</h2><p>Probá el flujo con ejemplos inventados. No subas información real.</p></div>
-            <div class="journey-indicator"><span class="pulse-dot"></span> ESPACIO DE PRUEBA</div>
-          </div>
-          <div class="workspace">
-            <aside class="workspace-sidebar">
-              <div class="sidebar-title"><div class="mini-icon" aria-hidden="true">P</div><div><strong>Personas</strong><small>Gestión documental</small></div></div>
-              <div class="sidebar-rule"></div>
-              <label for="role-select">Explorar como</label>
-              <select id="role-select">
-                <option value="personas">Equipo de Personas</option>
-                <option value="it">Equipo de TI</option>
-              </select>
-              <p class="role-explainer" id="role-explainer"></p>
-              <div class="sidebar-rule"></div>
-              <p class="sidebar-caption">EL RECORRIDO</p>
-              <ol class="steps" aria-label="Etapas del recorrido">
-                <li><span>1</span> Elegir ejemplo</li><li><span>2</span> Leer con IA</li><li><span>3</span> Revisar y confirmar</li>
-              </ol>
-              <p class="simulation-note"><strong>Solo simulación.</strong> Cambiar de perfil no inicia sesión ni aplica seguridad real.</p>
-            </aside>
-            <div class="workspace-content">
-              <div class="workspace-head"><div><span class="workspace-overline">ÁREA DE PERSONAS / DOCUMENTOS</span><h3>Documentos para revisar</h3></div><span class="count-label" id="document-count"></span></div>
-              <p class="workspace-description">Elegí un documento ficticio para simular una lectura y revisar el resultado antes de confirmarlo.</p>
-              <div id="document-list" class="document-list"></div>
-              <div id="detail" class="detail" aria-live="polite"></div>
-            </div>
-          </div>
-        </section>
-        <section class="next-band"><div><p class="section-kicker">DE LA IDEA A LA IMPLEMENTACIÓN</p><h2>La confianza también se diseña.</h2><p>Una base separada es un punto de partida. Para proteger datos reales, hacen falta controles de identidad, acceso, red, claves y auditoría.</p></div><button type="button" class="button button-outline" data-open-architecture>Explorar la arquitectura <span aria-hidden="true">→</span></button></section>
-      </section>
-
-      <section id="architecture-view" class="view architecture-view" hidden>
-        <div class="architecture-hero">
-          <div><p class="section-kicker">DISEÑO PARA VALIDAR CON EL CLIENTE</p><h1>Arquitectura de referencia<span>.</span></h1><p>Una propuesta para la aplicación real: dominios por área, procesamiento documental con IA y un límite reforzado para Personas.</p></div>
-          <div class="architecture-disclaimer"><strong>Propuesta, no despliegue</strong><p>Esta página pública no procesa documentos, no tiene IA conectada y no protege información real. Los servicios, permisos y flujos deben implementarse y validarse antes de usarlos.</p></div>
-        </div>
-        <section class="blueprint" aria-labelledby="blueprint-title">
-          <div class="blueprint-heading"><div><p class="section-kicker">ARQUITECTURA PROPUESTA</p><h2 id="blueprint-title">Un flujo, límites claros.</h2></div><p>El backend aplica permisos antes de consultar datos o iniciar una lectura.</p></div>
-          <div class="blueprint-flow" aria-label="Usuarios acceden a través de identidad y backend; el backend autoriza el acceso al dominio de Personas, a los datos de otras áreas y a la lectura con IA.">
-            <div class="blueprint-node"><span>USUARIOS</span><strong>Web del cliente</strong><small>Personas · TI · otras áreas</small></div>
-            <span class="blueprint-arrow" aria-hidden="true">→</span>
-            <div class="blueprint-node"><span>IDENTIDAD</span><strong>Entra ID</strong><small>Inicio de sesión y MFA</small></div>
-            <span class="blueprint-arrow" aria-hidden="true">→</span>
-            <div class="blueprint-node"><span>APLICACIÓN</span><strong>Backend + políticas</strong><small>Validar permisos en cada solicitud</small></div>
-            <span class="blueprint-arrow" aria-hidden="true">→</span>
-            <div class="blueprint-domain"><span>DOMINIO DE PERSONAS · AISLAMIENTO PROPUESTO</span><div><div><strong>Datos + documentos</strong><small>Base y almacenamiento separados</small></div><div><strong>Lectura con IA</strong><small>Extracción + revisión humana</small></div></div></div>
-          </div>
-          <p class="blueprint-foot">Otras áreas usan sus propios dominios de datos. Identidad, claves, red privada y auditoría se diseñan como controles transversales; el acceso entre componentes no es automático.</p>
-        </section>
-        <div class="arch-heading"><div><p class="section-kicker">RECORRÉ LOS COMPONENTES</p><h2>Del acceso a la información.</h2></div><p>Seleccioná una etapa para conocer su responsabilidad y controles.</p></div>
-        <div class="architecture-layout">
-          <div class="flow" id="architecture-flow" aria-label="Flujo de arquitectura de referencia"></div>
-          <aside class="arch-detail" id="architecture-detail" aria-live="polite"></aside>
-        </div>
-        <div class="boundary"><div><span class="boundary-icon" aria-hidden="true">↗</span><div><strong>El límite de Personas</strong><p>Su base, documentos, índices y secretos deben protegerse como un dominio propio. Separar bases por sí solo no impide que un administrador privilegiado acceda a datos o claves.</p></div></div><span>CONTROL EN PROFUNDIDAD</span></div>
-        <section class="architecture-grid" aria-label="Consideraciones para implementar">
-          <article><span>01 / ACCESO</span><h3>Privilegios bajo control</h3><p>Personas define propietarios y autorizaciones. TI administra infraestructura con privilegios mínimos, acceso temporal aprobado y auditado; los accesos excepcionales requieren un proceso explícito. No se promete que TI quede técnicamente imposibilitado de acceder sin diseñar custodia de claves y segregación de funciones.</p></article>
-          <article><span>02 / DATOS</span><h3>Datos y claves separados</h3><p>Base, almacenamiento, respaldos, índices y secretos separados para Personas. Cifrado en tránsito y reposo; evaluar Always Encrypted y claves administradas por el cliente según consultas, recuperación y necesidades de administración.</p></article>
-          <article><span>03 / IA RESPONSABLE</span><h3>Permisos que viajan con el dato</h3><p>Antes de recuperar documentos o invocar IA, el backend valida la identidad y autorización. Aplicar los mismos permisos al índice y a cada fragmento; revisar retención, residencia y contenido de registros. La respuesta no sustituye la revisión humana.</p></article>
-          <article><span>04 / OPERACIÓN</span><h3>Auditar sin exponer</h3><p>Registrar quién accede y qué operación realiza sin copiar datos sensibles a los logs. Definir retención, restauración, revocación, eliminación y respuesta a incidentes junto con privacidad y seguridad.</p></article>
-        </section>
-        <section class="implementation">
-          <div><p class="section-kicker">PARA LLEVARLO A LA PRÁCTICA</p><h2>Una ruta de implementación.</h2><p>Secuencia inicial para acordar alcance y riesgos antes de integrar datos reales.</p></div>
-          <ol><li><strong>Descubrir y clasificar</strong><span>Procesos, datos, responsables, ubicaciones y requisitos legales.</span></li><li><strong>Diseñar la frontera</strong><span>Permisos por rol y dato, custodia de claves, acceso excepcional y recuperación.</span></li><li><strong>Construir un piloto</strong><span>Backend y repositorio aislados; documentos sintéticos, IA y revisión humana.</span></li><li><strong>Validar y desplegar</strong><span>Pruebas de acceso, amenazas, auditoría y aprobación de Personas, Seguridad y TI.</span></li></ol>
-        </section>
-        <div class="sources"><strong>Referencias de Microsoft</strong><a href="https://learn.microsoft.com/en-us/azure/architecture/security/security-get-started" target="_blank" rel="noopener noreferrer">Arquitectura de seguridad ↗</a><a href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/secure-document-automation" target="_blank" rel="noopener noreferrer">Procesamiento documental seguro ↗</a><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/always-encrypted-landing" target="_blank" rel="noopener noreferrer">Always Encrypted ↗</a></div>
-      </section>
-    </main>
-    <footer><span><strong>pulso</strong> · Procesos con contexto</span><span>Demo genérica · Datos ficticios · Sin servicios conectados</span></footer>
+      </header>
+      <main id="main-content" tabindex="-1">
+        <div class="demo-banner"><span aria-hidden="true">ⓘ</span><p><strong>Datos ficticios y funciones simuladas.</strong> No cargues información real. Esta página pública no inicia sesión, no protege datos ni conecta IA o bases de datos.</p></div>
+        <div id="view" aria-live="polite"></div>
+      </main>
+    </div>
   </div>
-  <noscript><p class="no-script">Activá JavaScript para explorar el recorrido y la arquitectura. La demo usa datos ficticios y no procesa documentos reales.</p></noscript>
+  <noscript><p class="noscript">Activá JavaScript para explorar la demo. No ingreses datos reales: no hay servicios ni seguridad conectados.</p></noscript>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,36 +1,104 @@
-export const documents = [
-  { id: 'alta', title: 'Solicitud de incorporación', category: 'Movimiento de personal', owner: 'Equipo de Personas', fictionalName: 'Persona ficticia A', detail: 'Inicio de colaboración · Área de operaciones', fields: [['Tipo de solicitud', 'Incorporación'], ['Persona', 'Persona ficticia A'], ['Área de destino', 'Operaciones'], ['Fecha indicada', '15/04/2027']], observation: 'El documento de ejemplo incluye un pedido de incorporación. La fecha y el área deben ser verificadas por Personas.' },
-  { id: 'desempeno', title: 'Resumen de desempeño', category: 'Información confidencial', owner: 'Equipo de Personas', fictionalName: 'Persona ficticia B', detail: 'Ciclo ilustrativo · Resumen de evaluación', fields: [['Tipo de documento', 'Resumen de desempeño'], ['Persona', 'Persona ficticia B'], ['Ciclo', 'Período de ejemplo'], ['Estado', 'Requiere revisión']], observation: 'El ejemplo menciona un resumen de desempeño. No se infiere una calificación ni se recomienda una decisión laboral.' },
-  { id: 'remuneracion', title: 'Actualización de remuneración', category: 'Información restringida', owner: 'Equipo de Personas', fictionalName: 'Persona ficticia C', detail: 'Solicitud de actualización · Sin importes reales', fields: [['Tipo de solicitud', 'Actualización de remuneración'], ['Persona', 'Persona ficticia C'], ['Monto', 'No incluido en el ejemplo'], ['Estado', 'Requiere revisión']], observation: 'La solicitud es ficticia y no incluye importes. La información salarial requiere un acceso aún más acotado y validación humana.' }
+export const cases = [
+  {
+    id: 'PER-101', type: 'Remuneración', person: 'Persona ficticia A',
+    subject: 'Actualización de remuneración', status: 'pending', sensitivity: 'Restringido',
+    source: 'Solicitud ficticia de actualización para Persona A. Sin importes ni datos reales.',
+    fields: [['Tipo de solicitud', 'Actualización de remuneración'], ['Persona', 'Persona ficticia A'], ['Monto', 'No incluido en el ejemplo']],
+    summary: 'Se identificó una solicitud de actualización. El ejemplo no contiene importes y requiere validación del equipo de Personas.'
+  },
+  {
+    id: 'PER-102', type: 'Desempeño', person: 'Persona ficticia B',
+    subject: 'Evaluación de desempeño', status: 'pending', sensitivity: 'Restringido',
+    source: 'Registro ficticio de evaluación para Persona B. Sin calificaciones ni conclusiones reales.',
+    fields: [['Tipo de registro', 'Evaluación de desempeño'], ['Persona', 'Persona ficticia B'], ['Ciclo', 'Período de ejemplo']],
+    summary: 'El ejemplo contiene una evaluación pendiente de revisión. No se infiere una calificación ni se recomienda una decisión laboral.'
+  },
+  {
+    id: 'PER-103', type: 'Incorporación', person: 'Persona ficticia C',
+    subject: 'Solicitud de incorporación', status: 'pending', sensitivity: 'Confidencial',
+    source: 'Solicitud ficticia de incorporación para Persona C en el área de operaciones.',
+    fields: [['Tipo de solicitud', 'Incorporación'], ['Persona', 'Persona ficticia C'], ['Área de destino', 'Operaciones']],
+    summary: 'Se identificó una solicitud de incorporación al área de operaciones. Personas debe comprobar los datos antes de continuar.'
+  }
 ];
-
-export function newState() {
-  return { role: 'personas', documentId: null, stage: 'select', events: [] };
-}
-export function setRole(state, role) {
-  if (!['personas', 'it'].includes(role)) throw new Error('Perfil no disponible.');
-  return { ...newState(), role };
-}
-export function selectDocument(state, id) {
-  if (state.role !== 'personas') throw new Error('Este perfil no tiene acceso al contenido de Personas en la simulación.');
-  if (!documents.some(document => document.id === id)) throw new Error('Documento no disponible.');
-  return { ...state, documentId: id, stage: 'selected' };
-}
-export function simulateReading(state) {
-  if (state.role !== 'personas' || state.stage !== 'selected' || !documents.some(document => document.id === state.documentId)) throw new Error('Primero elegí un documento disponible.');
-  return { ...state, stage: 'review' };
-}
-export function confirmReview(state, reviewed) {
-  if (state.role !== 'personas' || state.stage !== 'review') throw new Error('Primero simulá la lectura del documento.');
-  if (!reviewed) throw new Error('Confirmá que revisaste los datos antes de continuar.');
-  const document = documents.find(item => item.id === state.documentId);
-  return { ...state, stage: 'confirmed', events: [...state.events, `Revisión simulada: ${document.title}`] };
-}
-
+export const operationCases = [
+  { id: 'OP-201', title: 'Revisar solicitud interna', area: 'Operaciones', detail: 'Ejemplo de coordinación entre áreas', status: 'pending' },
+  { id: 'OP-202', title: 'Actualizar registro de proceso', area: 'Operaciones', detail: 'Ejemplo de una actividad administrativa', status: 'pending' },
+  { id: 'OP-203', title: 'Preparar resumen de seguimiento', area: 'Operaciones', detail: 'Ejemplo de información para el equipo', status: 'pending' }
+];
+export const statusLabels = { pending: 'Pendiente', review: 'En revisión', completed: 'Revisado' };
+export const requestLabels = { pending: 'Pendiente', approved: 'Aprobado', denied: 'Rechazado', revoked: 'Revocado' };
 export const architecture = [
-  { id: 'access', step: '01', label: 'Acceso', title: 'Personas y otras áreas', subtitle: 'Aplicación web propia', summary: 'Cada usuario entra a la aplicación del cliente con una identidad verificable.', services: ['Microsoft Entra ID', 'Acceso condicional + MFA', 'Aplicación web'], controls: 'La autenticación no reemplaza la autorización. El backend debe validar los permisos para cada solicitud y dato; la demo solo simula el perfil.' },
-  { id: 'api', step: '02', label: 'Aplicación', title: 'Backend y políticas', subtitle: 'API por dominio', summary: 'Una API valida identidad, permisos y ámbito antes de entregar información o iniciar un proceso.', services: ['API Management (opcional)', 'Azure Container Apps o App Service', 'Identidades administradas'], controls: 'Separar responsabilidades por dominio, negar por defecto y restringir acceso administrativo. El frontend nunca accede directamente a las bases ni contiene secretos.' },
-  { id: 'people', step: '03', label: 'Personas', title: 'Datos confidenciales', subtitle: 'Dominio aislado', summary: 'El contenido de Personas se mantiene separado de los datos generales, con propiedad y políticas definidas por esa área.', services: ['Azure SQL Database separada', 'Azure Storage separado', 'Azure Key Vault / Managed HSM'], controls: 'Private Endpoints y acceso por identidades autorizadas. Cifrado en tránsito y reposo; evaluar Always Encrypted y separación de claves. Infraestructura y operadores privilegiados siguen siendo parte del modelo de amenazas.' },
-  { id: 'ai', step: '04', label: 'Lectura con IA', title: 'Extracción con revisión', subtitle: 'Procesamiento gobernado', summary: 'El backend autorizado inicia extracción documental y, cuando corresponda, genera una propuesta para revisión humana.', services: ['Azure AI Document Intelligence', 'Azure OpenAI / Foundry (opcional)', 'Azure AI Search (opcional)'], controls: 'Validar permisos en recuperación y en cada fragmento del índice; evitar que los logs expongan datos. Revisar región, retención y condiciones específicas de los servicios elegidos. La IA no decide ni confirma acciones por sí sola.' },
-  { id: 'governance', step: '05', label: 'Gobierno', title: 'Auditoría y operación', subtitle: 'Controles transversales', summary: 'Seguridad y Personas acuerdan quién administra, quién aprueba excepciones y cómo se investigan accesos.', services: ['Microsoft Entra PIM', 'Azure Monitor + auditoría SQL', 'Microsoft Defender for Cloud'], controls: 'Privilegios temporales, aprobaciones, alertas y trazas con datos minimizados; definir respaldo, recuperación, rotación, retención y borrado. Validar controles contra amenazas y normativa local.' }
+  { id: 'access', name: 'Identidad y acceso', service: 'Microsoft Entra ID', detail: 'La web del cliente autentica con Entra ID. MFA y acceso condicional se aplican según las políticas acordadas; la autorización por rol y dato se valida en el backend.' },
+  { id: 'application', name: 'Aplicación y módulos', service: 'App Service / Container Apps', detail: 'La web se comunica con una API propia. El backend aplica permisos, separa dominios y usa identidades administradas; no expone secretos en el navegador.' },
+  { id: 'people', name: 'Dominio de Personas', service: 'Azure SQL + Azure Storage', detail: 'Base y archivos de Personas separados del resto de los módulos. Cifrado en tránsito y reposo y acceso mediante red privada e identidades autorizadas. Evaluar Always Encrypted para columnas sensibles.' },
+  { id: 'ai', name: 'Lectura asistida', service: 'Azure AI Document Intelligence / Foundry', detail: 'El backend autorizado inicia la extracción. Se valida qué datos pueden salir a cada servicio, su región y retención; los resultados requieren revisión humana. Si se usa búsqueda, aplicar permisos por documento y fragmento.' },
+  { id: 'keys', name: 'Claves y acceso puntual', service: 'Key Vault / Managed HSM · Entra PIM', detail: 'Definir custodia de claves, segregación de funciones y acceso excepcional de TI con aprobación y auditoría. Una base separada o PIM por sí solos no impiden que administradores privilegiados accedan a datos o claves.' },
+  { id: 'audit', name: 'Auditoría y operación', service: 'Azure Monitor · auditoría SQL · Defender', detail: 'Registrar quién accede y qué operación realiza sin incluir contenido sensible. Acordar retención, respaldo, restauración, revocación, eliminación y respuesta a incidentes.' }
 ];
+const requireRole = (state, role) => {
+  if (state.role !== role) throw new Error('Esta acción no está disponible para el perfil seleccionado.');
+};
+const findCase = id => {
+  const record = cases.find(item => item.id === id);
+  if (!record) throw new Error('El caso no existe.');
+  return record;
+};
+const withEvent = (state, actor, action, subject) => ({
+  ...state, events: [{ id: state.nextEventId, actor, action, subject }, ...state.events], nextEventId: state.nextEventId + 1
+});
+export function newState() {
+  return {
+    role: 'personas',
+    caseStates: Object.fromEntries(cases.map(item => [item.id, item.status])),
+    operationStates: Object.fromEntries(operationCases.map(item => [item.id, item.status])),
+    requests: [],
+    events: [{ id: 1, actor: 'Sistema de demo', action: 'Inicio de la demostración', subject: 'Datos ficticios' }],
+    nextEventId: 2,
+    nextRequestId: 1
+  };
+}
+export function switchRole(state, role) {
+  if (!['personas', 'it'].includes(role)) throw new Error('Perfil no disponible.');
+  return { ...state, role };
+}
+export function canViewCase(state, caseId) {
+  findCase(caseId);
+  return state.role === 'personas' || state.requests.some(request => request.caseId === caseId && request.status === 'approved');
+}
+export function readWithAI(state, caseId) {
+  requireRole(state, 'personas');
+  findCase(caseId);
+  if (state.caseStates[caseId] !== 'pending') throw new Error('La lectura ya se realizó para este caso.');
+  return withEvent({ ...state, caseStates: { ...state.caseStates, [caseId]: 'review' } }, 'Personas', 'Lectura simulada', caseId);
+}
+export function confirmReview(state, caseId, checked) {
+  requireRole(state, 'personas');
+  findCase(caseId);
+  if (state.caseStates[caseId] !== 'review') throw new Error('Primero realizá la lectura simulada.');
+  if (!checked) throw new Error('Confirmá que revisaste el resultado antes de continuar.');
+  return withEvent({ ...state, caseStates: { ...state.caseStates, [caseId]: 'completed' } }, 'Personas', 'Revisión confirmada', caseId);
+}
+export function requestAccess(state, caseId, reason) {
+  requireRole(state, 'it');
+  findCase(caseId);
+  if (!['Soporte de incidencia', 'Validación técnica'].includes(reason)) throw new Error('Elegí un motivo para la solicitud.');
+  if (state.requests.some(request => request.caseId === caseId && ['pending', 'approved'].includes(request.status))) throw new Error('Ya existe una solicitud pendiente o aprobada para ese caso.');
+  const request = { id: `ACC-${String(state.nextRequestId).padStart(3, '0')}`, caseId, reason, status: 'pending' };
+  return withEvent({ ...state, requests: [request, ...state.requests], nextRequestId: state.nextRequestId + 1 }, 'TI', 'Acceso solicitado', request.id);
+}
+export function decideRequest(state, requestId, decision) {
+  requireRole(state, 'personas');
+  const request = state.requests.find(item => item.id === requestId);
+  if (!request) throw new Error('La solicitud no existe.');
+  if (!['approved', 'denied', 'revoked'].includes(decision)) throw new Error('La decisión no es válida.');
+  if ((decision === 'revoked' && request.status !== 'approved') || (decision !== 'revoked' && request.status !== 'pending')) throw new Error('La solicitud ya cambió de estado.');
+  const requests = state.requests.map(item => item.id === requestId ? { ...item, status: decision } : item);
+  return withEvent({ ...state, requests }, 'Personas', decision === 'approved' ? 'Acceso aprobado' : decision === 'denied' ? 'Acceso rechazado' : 'Acceso revocado', requestId);
+}
+export function completeOperation(state, id) {
+  const item = operationCases.find(entry => entry.id === id);
+  if (!item) throw new Error('El proceso no existe.');
+  if (state.operationStates[id] !== 'pending') throw new Error('El proceso ya está completado.');
+  return withEvent({ ...state, operationStates: { ...state.operationStates, [id]: 'completed' } }, state.role === 'it' ? 'TI' : 'Personas', 'Actividad de ejemplo completada', id);
+}

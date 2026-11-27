@@ -1,8 +1,8 @@
 # Pulso · Procesos con contexto
 
-Demo genérica de una aplicación de procesos por área. El recorrido de Personas permite explorar documentos ficticios, simular una extracción con IA y confirmar su revisión; los perfiles de Personas y TI ilustran distintos accesos. La pestaña de arquitectura presenta una propuesta Microsoft y una secuencia inicial de implementación.
+Demo genérica de una aplicación modular de procesos por área. El panel permite recorrer casos ficticios de Personas, simular una lectura asistida y confirmar su revisión. Un módulo de Operaciones ilustra el seguimiento de actividades que no representan requisitos del cliente. El flujo de acceso puntual permite a TI solicitar acceso a un caso ficticio, y a Personas aprobarlo, rechazarlo o revocarlo. La pestaña de arquitectura presenta una propuesta Microsoft.
 
-**No es una solución de producción**: el sitio no inicia sesión, no recibe documentos, no tiene IA conectada y no implementa permisos, cifrado, base de datos ni integraciones. Todos los ejemplos son inventados. La revisión existe solo en memoria y se pierde al recargar. No introducir datos reales ni confidenciales en el sitio.
+**No es una solución de producción**: el sitio no inicia sesión, no recibe documentos, no tiene IA conectada y no implementa permisos, cifrado, base de datos ni integraciones. La lectura es predefinida; el acceso aprobado en la demo no vence automáticamente. Todos los ejemplos son inventados. El estado existe solo en memoria y se pierde al recargar o reiniciar. No introducir datos reales ni confidenciales en el sitio.
 
 ## Arquitectura propuesta
 

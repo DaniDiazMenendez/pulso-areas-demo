@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
-      - run: mkdir dist && cp index.html style.css architecture.css app.js model.js dist/
+      - run: mkdir dist && cp index.html style.css app.js model.js dist/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,36 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { documents, architecture, newState, setRole, selectDocument, simulateReading, confirmReview } from '../model.js';
+import { cases, architecture, newState, switchRole, canViewCase, readWithAI, confirmReview, requestAccess, decideRequest, completeOperation } from '../model.js';
 
-test('la revisión exige elegir un ejemplo, simular lectura y confirmar revisión humana', () => {
+test('la lectura es simulada y la revisión exige confirmación humana', () => {
   let state = newState();
-  assert.throws(() => simulateReading(state));
-  assert.throws(() => confirmReview(state, true));
-  assert.throws(() => selectDocument(state, 'no-existe'));
-  state = selectDocument(state, 'alta');
-  state = simulateReading(state);
-  assert.throws(() => confirmReview(state, false), /revisaste/);
-  state = confirmReview(state, true);
-  assert.equal(state.stage, 'confirmed');
-  assert.deepEqual(state.events, ['Revisión simulada: Solicitud de incorporación']);
-  assert.throws(() => confirmReview(state, true));
+  assert.throws(() => confirmReview(state, 'PER-101', true), /Primero/);
+  state = readWithAI(state, 'PER-101');
+  assert.equal(state.caseStates['PER-101'], 'review');
+  assert.throws(() => readWithAI(state, 'PER-101'), /ya se realizó/);
+  assert.throws(() => confirmReview(state, 'PER-101', false), /Confirmá/);
+  state = confirmReview(state, 'PER-101', true);
+  assert.equal(state.caseStates['PER-101'], 'completed');
+  assert.equal(state.events[0].action, 'Revisión confirmada');
+  assert.throws(() => readWithAI(switchRole(state, 'it'), 'PER-102'), /perfil/);
 });
 
-test('cambiar de perfil borra el contenido anterior y TI no puede simular lectura', () => {
-  let state = simulateReading(selectDocument(newState(), 'remuneracion'));
-  state = setRole(state, 'it');
-  assert.equal(state.documentId, null);
-  assert.equal(state.stage, 'select');
-  assert.throws(() => selectDocument(state, 'alta'), /no tiene acceso/);
-  assert.throws(() => simulateReading(state));
-  assert.throws(() => setRole(state, 'otro'));
-  state = setRole(state, 'personas');
-  assert.equal(state.documentId, null);
+test('TI solicita acceso, Personas lo aprueba y revoca para un solo caso', () => {
+  let state = switchRole(newState(), 'it');
+  assert.equal(canViewCase(state, 'PER-101'), false);
+  assert.throws(() => requestAccess(state, 'PER-101', ''), /motivo/);
+  state = requestAccess(state, 'PER-101', 'Soporte de incidencia');
+  assert.equal(canViewCase(state, 'PER-101'), false);
+  assert.throws(() => requestAccess(state, 'PER-101', 'Validación técnica'), /Ya existe/);
+  assert.throws(() => decideRequest(state, 'ACC-001', 'approved'), /perfil/);
+  state = switchRole(state, 'personas');
+  state = decideRequest(state, 'ACC-001', 'approved');
+  state = switchRole(state, 'it');
+  assert.equal(canViewCase(state, 'PER-101'), true);
+  assert.equal(canViewCase(state, 'PER-102'), false);
+  state = switchRole(state, 'personas');
+  state = decideRequest(state, 'ACC-001', 'revoked');
+  state = switchRole(state, 'it');
+  assert.equal(canViewCase(state, 'PER-101'), false);
+  assert.equal(state.events[0].action, 'Acceso revocado');
+  state = requestAccess(state, 'PER-101', 'Validación técnica');
+  assert.equal(state.requests[0].id, 'ACC-002');
 });
 
-test('ejemplos y etapas tienen identificadores distintos y contenido legible', () => {
-  for (const list of [documents, architecture]) {
-    assert.equal(new Set(list.map(item => item.id)).size, list.length);
-    assert.ok(list.every(item => item.title && item.id));
-  }
+test('una solicitud rechazada no habilita acceso y no acepta decisiones repetidas', () => {
+  let state = requestAccess(switchRole(newState(), 'it'), 'PER-102', 'Validación técnica');
+  state = decideRequest(switchRole(state, 'personas'), 'ACC-001', 'denied');
+  assert.throws(() => decideRequest(state, 'ACC-001', 'approved'), /cambió/);
+  assert.equal(canViewCase(switchRole(state, 'it'), 'PER-102'), false);
+});
+
+test('las actividades de ejemplo actualizan estado y registran acción', () => {
+  const state = completeOperation(newState(), 'OP-201');
+  assert.equal(state.operationStates['OP-201'], 'completed');
+  assert.equal(state.events[0].subject, 'OP-201');
+  assert.throws(() => completeOperation(state, 'OP-201'), /ya está/);
+  assert.throws(() => completeOperation(state, 'inexistente'), /no existe/);
+  assert.throws(() => canViewCase(state, 'inexistente'), /no existe/);
+  for (const list of [cases, architecture]) assert.equal(new Set(list.map(item => item.id)).size, list.length);
 });
