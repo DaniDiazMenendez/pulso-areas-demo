@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cases, architecture, newState, switchRole, canViewCase, readWithAI, confirmReview, requestAccess, decideRequest, completeOperation } from '../model.js';
+import { cases, architecture, newState, switchRole, canViewCase, readWithAI, confirmReview, requestAccess, decideRequest, readWorkWithAI, confirmWorkReview } from '../model.js';
 
 test('la lectura es simulada y la revisión exige confirmación humana', () => {
   let state = newState();
@@ -44,12 +44,20 @@ test('una solicitud rechazada no habilita acceso y no acepta decisiones repetida
   assert.equal(canViewCase(switchRole(state, 'it'), 'PER-102'), false);
 });
 
-test('las actividades de ejemplo actualizan estado y registran acción', () => {
-  const state = completeOperation(newState(), 'OP-201');
+test('cada área tiene una lectura simulada y una revisión independientes', () => {
+  let state = newState();
+  assert.throws(() => confirmWorkReview(state, 'OP-201', true), /Primero/);
+  state = readWorkWithAI(state, 'OP-201');
+  assert.equal(state.operationStates['OP-201'], 'review');
+  assert.equal(state.operationStates['CO-201'], 'pending');
+  assert.throws(() => confirmWorkReview(state, 'OP-201', false), /Confirmá/);
+  state = confirmWorkReview(state, 'OP-201', true);
   assert.equal(state.operationStates['OP-201'], 'completed');
   assert.equal(state.events[0].subject, 'OP-201');
-  assert.throws(() => completeOperation(state, 'OP-201'), /ya está/);
-  assert.throws(() => completeOperation(state, 'inexistente'), /no existe/);
+  assert.throws(() => readWorkWithAI(state, 'OP-201'), /ya se realizó/);
+  assert.throws(() => readWorkWithAI(state, 'inexistente'), /no existe/);
+  state = readWorkWithAI(state, 'CO-201');
+  assert.equal(state.operationStates['CO-201'], 'review');
   assert.throws(() => canViewCase(state, 'inexistente'), /no existe/);
   for (const list of [cases, architecture]) assert.equal(new Set(list.map(item => item.id)).size, list.length);
 });

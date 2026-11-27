@@ -2,37 +2,42 @@ export const cases = [
   {
     id: 'PER-101', type: 'Remuneración', person: 'Persona ficticia A',
     subject: 'Actualización de remuneración', status: 'pending', sensitivity: 'Restringido',
-    source: 'Solicitud ficticia de actualización para Persona A. Sin importes ni datos reales.',
-    fields: [['Tipo de solicitud', 'Actualización de remuneración'], ['Persona', 'Persona ficticia A'], ['Monto', 'No incluido en el ejemplo']],
-    summary: 'Se identificó una solicitud de actualización. El ejemplo no contiene importes y requiere validación del equipo de Personas.'
+    source: 'Solicitud ficticia: actualizar la remuneración de Persona A de 1.000 a 1.100 unidades a partir del próximo período. Falta adjuntar la autorización correspondiente.',
+    fields: [['Persona', 'Persona ficticia A'], ['Valor actual → propuesto', '1.000 → 1.100 unidades ficticias'], ['Autorización', 'Pendiente']],
+    summary: 'Se solicita actualizar de 1.000 a 1.100 unidades ficticias en el próximo período. Falta la autorización.',
+    nextStep: 'Verificar la autorización antes de continuar. La lectura no aprueba ni modifica la remuneración.'
   },
   {
     id: 'PER-102', type: 'Desempeño', person: 'Persona ficticia B',
     subject: 'Evaluación de desempeño', status: 'pending', sensitivity: 'Restringido',
-    source: 'Registro ficticio de evaluación para Persona B. Sin calificaciones ni conclusiones reales.',
-    fields: [['Tipo de registro', 'Evaluación de desempeño'], ['Persona', 'Persona ficticia B'], ['Ciclo', 'Período de ejemplo']],
-    summary: 'El ejemplo contiene una evaluación pendiente de revisión. No se infiere una calificación ni se recomienda una decisión laboral.'
+    source: 'Evaluación ficticia de Persona B para el período de ejemplo. El registro está cargado, pero falta la fecha de conversación de seguimiento.',
+    fields: [['Persona', 'Persona ficticia B'], ['Ciclo', 'Período de ejemplo'], ['Seguimiento', 'Fecha pendiente']],
+    summary: 'La evaluación está cargada y falta registrar la fecha de conversación de seguimiento.',
+    nextStep: 'Completar la fecha de seguimiento. La lectura no califica a la persona ni recomienda decisiones laborales.'
   },
   {
     id: 'PER-103', type: 'Incorporación', person: 'Persona ficticia C',
     subject: 'Solicitud de incorporación', status: 'pending', sensitivity: 'Confidencial',
     source: 'Solicitud ficticia de incorporación para Persona C en el área de operaciones.',
     fields: [['Tipo de solicitud', 'Incorporación'], ['Persona', 'Persona ficticia C'], ['Área de destino', 'Operaciones']],
-    summary: 'Se identificó una solicitud de incorporación al área de operaciones. Personas debe comprobar los datos antes de continuar.'
+    summary: 'Se identificó una solicitud de incorporación al área de operaciones.',
+    nextStep: 'Comprobar la información con el área solicitante antes de continuar.'
   }
 ];
 export const operationCases = [
-  { id: 'OP-201', title: 'Revisar solicitud interna', area: 'Operaciones', detail: 'Ejemplo de coordinación entre áreas', status: 'pending' },
-  { id: 'OP-202', title: 'Actualizar registro de proceso', area: 'Operaciones', detail: 'Ejemplo de una actividad administrativa', status: 'pending' },
-  { id: 'OP-203', title: 'Preparar resumen de seguimiento', area: 'Operaciones', detail: 'Ejemplo de información para el equipo', status: 'pending' }
+  { id: 'OP-201', title: 'Coordinar mantenimiento', area: 'Operaciones', detail: 'Solicitud de revisión de una bomba', source: 'Solicitud ficticia: revisar la bomba de la línea 2 durante la próxima parada programada. Falta asignar responsable.', summary: 'Se solicita revisar la bomba de la línea 2 en la próxima parada.', nextStep: 'Asignar un responsable antes de coordinar la revisión.', status: 'pending' },
+  { id: 'OP-202', title: 'Registrar incidencia', area: 'Operaciones', detail: 'Seguimiento de una incidencia de equipo', source: 'Registro ficticio: el equipo de empaque presentó una interrupción. Se necesita confirmar el horario de revisión.', summary: 'Se informó una interrupción en el equipo de empaque.', nextStep: 'Confirmar el horario de revisión con el equipo.', status: 'pending' },
+  { id: 'CO-201', title: 'Revisar solicitud de compra', area: 'Compras', detail: 'Solicitud interna de materiales', source: 'Solicitud ficticia: comprar 20 filtros para mantenimiento. El pedido no incluye fecha requerida.', summary: 'Se solicitan 20 filtros para mantenimiento.', nextStep: 'Solicitar la fecha requerida antes de gestionar la compra.', status: 'pending' },
+  { id: 'CO-202', title: 'Organizar cotización', area: 'Compras', detail: 'Seguimiento de una cotización', source: 'Registro ficticio: se recibió una cotización por materiales de embalaje. Falta revisar el plazo de entrega.', summary: 'Hay una cotización de materiales de embalaje para revisar.', nextStep: 'Revisar el plazo de entrega con el solicitante.', status: 'pending' }
 ];
 export const statusLabels = { pending: 'Pendiente', review: 'En revisión', completed: 'Revisado' };
 export const requestLabels = { pending: 'Pendiente', approved: 'Aprobado', denied: 'Rechazado', revoked: 'Revocado' };
 export const architecture = [
   { id: 'access', name: 'Identidad y acceso', service: 'Microsoft Entra ID', detail: 'La web del cliente autentica con Entra ID. MFA y acceso condicional se aplican según las políticas acordadas; la autorización por rol y dato se valida en el backend.' },
-  { id: 'application', name: 'Aplicación y módulos', service: 'App Service / Container Apps', detail: 'La web se comunica con una API propia. El backend aplica permisos, separa dominios y usa identidades administradas; no expone secretos en el navegador.' },
-  { id: 'people', name: 'Dominio de Personas', service: 'Azure SQL + Azure Storage', detail: 'Base y archivos de Personas separados del resto de los módulos. Cifrado en tránsito y reposo y acceso mediante red privada e identidades autorizadas. Evaluar Always Encrypted para columnas sensibles.' },
-  { id: 'ai', name: 'Lectura asistida', service: 'Azure AI Document Intelligence / Foundry', detail: 'El backend autorizado inicia la extracción. Se valida qué datos pueden salir a cada servicio, su región y retención; los resultados requieren revisión humana. Si se usa búsqueda, aplicar permisos por documento y fragmento.' },
+  { id: 'application', name: 'Aplicación y API', service: 'App Service / Container Apps', detail: 'La web propia presenta los módulos y llama a una API por HTTPS. La API autentica, comprueba los permisos y consulta solo los datos correspondientes; usa identidades administradas y no expone secretos en el navegador.' },
+  { id: 'areas', name: 'Otros módulos', service: 'Azure SQL / Azure Storage', detail: 'Operaciones y Compras son ejemplos de áreas con datos separados del dominio de Personas. Cada módulo usa la API y sus permisos para consultar o actualizar su información.' },
+  { id: 'people', name: 'Base separada de Personas', service: 'Azure SQL + Azure Storage', detail: 'Una base y archivos independientes alojan remuneraciones y desempeño cifrados en reposo; la comunicación viaja cifrada. La API autorizada recupera los datos para mostrarlos. Evaluar Always Encrypted para columnas sensibles y dónde se descifran.' },
+  { id: 'ai', name: 'IA asistida', service: 'Microsoft Foundry · Azure AI Document Intelligence', detail: 'La API, después de autorizar, envía solo el contenido permitido para extraer campos de documentos o resumir información. El servicio debe procesar datos legibles; cifrado en reposo no implica que la IA opere sobre texto cifrado. El resultado vuelve a la web para revisión humana. Validar región, retención y datos enviados.' },
   { id: 'keys', name: 'Claves y acceso puntual', service: 'Key Vault / Managed HSM · Entra PIM', detail: 'Definir custodia de claves, segregación de funciones y acceso excepcional de TI con aprobación y auditoría. Una base separada o PIM por sí solos no impiden que administradores privilegiados accedan a datos o claves.' },
   { id: 'audit', name: 'Auditoría y operación', service: 'Azure Monitor · auditoría SQL · Defender', detail: 'Registrar quién accede y qué operación realiza sin incluir contenido sensible. Acordar retención, respaldo, restauración, revocación, eliminación y respuesta a incidentes.' }
 ];
@@ -96,9 +101,16 @@ export function decideRequest(state, requestId, decision) {
   const requests = state.requests.map(item => item.id === requestId ? { ...item, status: decision } : item);
   return withEvent({ ...state, requests }, 'Personas', decision === 'approved' ? 'Acceso aprobado' : decision === 'denied' ? 'Acceso rechazado' : 'Acceso revocado', requestId);
 }
-export function completeOperation(state, id) {
+export function readWorkWithAI(state, id) {
   const item = operationCases.find(entry => entry.id === id);
   if (!item) throw new Error('El proceso no existe.');
-  if (state.operationStates[id] !== 'pending') throw new Error('El proceso ya está completado.');
-  return withEvent({ ...state, operationStates: { ...state.operationStates, [id]: 'completed' } }, state.role === 'it' ? 'TI' : 'Personas', 'Actividad de ejemplo completada', id);
+  if (state.operationStates[id] !== 'pending') throw new Error('La lectura ya se realizó para este caso.');
+  return withEvent({ ...state, operationStates: { ...state.operationStates, [id]: 'review' } }, state.role === 'it' ? 'TI' : 'Personas', 'Lectura simulada', id);
+}
+export function confirmWorkReview(state, id, checked) {
+  const item = operationCases.find(entry => entry.id === id);
+  if (!item) throw new Error('El proceso no existe.');
+  if (state.operationStates[id] !== 'review') throw new Error('Primero realizá la lectura simulada.');
+  if (!checked) throw new Error('Confirmá que revisaste el resultado antes de continuar.');
+  return withEvent({ ...state, operationStates: { ...state.operationStates, [id]: 'completed' } }, state.role === 'it' ? 'TI' : 'Personas', 'Revisión confirmada', id);
 }
